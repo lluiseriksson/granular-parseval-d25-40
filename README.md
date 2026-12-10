@@ -1,6 +1,6 @@
 # 2^d-Granular Parseval Extensions (d = 25–40), Broken-Symmetry Bias Relaxation, Period-4 Asymptotics, and Exact Per-Level (14, 5) Slice Pruning
 
-Formalized and certified companion repository resolving Open Problems 8.1 and 8.2 of `ARR-2026-783NR17VBE9XSVWM` and Open Problem B of `ARR-2026-29QE0DRE749P89CT`.
+Formalized and certified companion repository advancing Open Problems 8.1 and 8.2 of `ARR-2026-783NR17VBE9XSVWM` and Open Problem B of `ARR-2026-29QE0DRE749P89CT`.
 
 ## Key Contributions
 

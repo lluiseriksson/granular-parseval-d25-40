@@ -1,0 +1,13 @@
+name: CI Verification
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: PYTHONPATH=. python scripts/verify_granular_parseval.py
+      - run: PYTHONPATH=. pytest -v tests/test_granular_parseval.py

@@ -1,0 +1,139 @@
+{
+  "records": [
+    {
+      "d": 25,
+      "n_refuted": 308,
+      "bound": 307
+    },
+    {
+      "d": 26,
+      "n_refuted": 333,
+      "bound": 332
+    },
+    {
+      "d": 27,
+      "n_refuted": 359,
+      "bound": 358
+    },
+    {
+      "d": 28,
+      "n_refuted": 386,
+      "bound": 385
+    },
+    {
+      "d": 29,
+      "n_refuted": 414,
+      "bound": 413
+    },
+    {
+      "d": 30,
+      "n_refuted": 442,
+      "bound": 441
+    },
+    {
+      "d": 31,
+      "n_refuted": 473,
+      "bound": 472
+    },
+    {
+      "d": 32,
+      "n_refuted": 504,
+      "bound": 503
+    },
+    {
+      "d": 33,
+      "n_refuted": 534,
+      "bound": 533
+    },
+    {
+      "d": 34,
+      "n_refuted": 566,
+      "bound": 565
+    },
+    {
+      "d": 35,
+      "n_refuted": 598,
+      "bound": 597
+    },
+    {
+      "d": 36,
+      "n_refuted": 632,
+      "bound": 631
+    },
+    {
+      "d": 37,
+      "n_refuted": 667,
+      "bound": 666
+    },
+    {
+      "d": 38,
+      "n_refuted": 703,
+      "bound": 702
+    },
+    {
+      "d": 39,
+      "n_refuted": 740,
+      "bound": 739
+    },
+    {
+      "d": 40,
+      "n_refuted": 778,
+      "bound": 777
+    },
+    {
+      "d": 42,
+      "n_refuted": 858,
+      "bound": 857
+    },
+    {
+      "d": 44,
+      "n_refuted": 943,
+      "bound": 942
+    },
+    {
+      "d": 46,
+      "n_refuted": 1031,
+      "bound": 1030
+    },
+    {
+      "d": 48,
+      "n_refuted": 1122,
+      "bound": 1121
+    },
+    {
+      "d": 50,
+      "n_refuted": 1214,
+      "bound": 1213
+    },
+    {
+      "d": 54,
+      "n_refuted": 1413,
+      "bound": 1412
+    },
+    {
+      "d": 60,
+      "n_refuted": 1747,
+      "bound": 1746
+    },
+    {
+      "d": 64,
+      "n_refuted": 1987,
+      "bound": 1986
+    },
+    {
+      "d": 70,
+      "n_refuted": 2370,
+      "bound": 2369
+    },
+    {
+      "d": 80,
+      "n_refuted": 3100,
+      "bound": 3099
+    },
+    {
+      "d": 90,
+      "n_refuted": 3917,
+      "bound": 3916
+    }
+  ]
+}

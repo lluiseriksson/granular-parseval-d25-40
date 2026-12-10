@@ -1,0 +1,29 @@
+import GranularParseval48
+
+#print axioms GranularParseval48.bias_convex_envelope
+#print axioms GranularParseval48.parallelogram_identity
+#print axioms GranularParseval48.energy_parity_mod2
+#print axioms GranularParseval48.lagrange_farkas_sum_lower
+#print axioms GranularParseval48.dotInt_nonneg
+#print axioms GranularParseval48.dotInt_le_of_nonneg_left
+#print axioms GranularParseval48.cert_d25_ok
+#print axioms GranularParseval48.cert_d26_ok
+#print axioms GranularParseval48.cert_d27_ok
+#print axioms GranularParseval48.cert_d28_ok
+#print axioms GranularParseval48.cert_d29_ok
+#print axioms GranularParseval48.cert_d30_ok
+#print axioms GranularParseval48.cert_d31_ok
+#print axioms GranularParseval48.cert_d32_ok
+#print axioms GranularParseval48.cert_d33_ok
+#print axioms GranularParseval48.cert_d34_ok
+#print axioms GranularParseval48.cert_d35_ok
+#print axioms GranularParseval48.cert_d36_ok
+#print axioms GranularParseval48.cert_d37_ok
+#print axioms GranularParseval48.cert_d38_ok
+#print axioms GranularParseval48.cert_d39_ok
+#print axioms GranularParseval48.cert_d40_ok
+#print axioms GranularParseval48.farkas_p3_ok
+#print axioms GranularParseval48.farkas_p4_ok
+#print axioms GranularParseval48.farkas_p10_ok
+#print axioms GranularParseval48.farkas_p12_ok
+#print axioms GranularParseval48.farkas_p27_ok

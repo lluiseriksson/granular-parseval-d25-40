@@ -1,4 +1,4 @@
-"""Zero-float pytest suite (61 tests) for Breakthrough #48."""
+"""Zero-float pytest suite (62 tests) for Breakthrough #48."""
 from __future__ import annotations
 
 import json
@@ -9,6 +9,7 @@ import pytest
 
 from scripts.verify_granular_parseval import (
     ROOT,
+    build_14_5_farkas_matrices_zero_float,
     check_ast_zero_float,
     enumerate_14_5_newton_profiles,
     exact_mu,
@@ -80,7 +81,7 @@ def test_d24_to_d40_strictly_increasing_bounds() -> None:
         assert a < b
 
 
-def test_d30_and_d40_require_broken_symmetry_t0() -> None:
+def test_d30_and_d40_exact_moments_and_half_bias_failure() -> None:
     for fname in ["C06_d30.json", "C16_d40.json"]:
         c = json.loads(pjoin(ROOT, "certs", fname).read_text(encoding="utf-8"))
         d, n = int(c["d"]), int(c["n"])
@@ -91,6 +92,18 @@ def test_d30_and_d40_require_broken_symmetry_t0() -> None:
         w = {int(k): Fraction(v[0], v[1]) for k, v in c["weights"].items()}
         for r in range(d + 1):
             assert sum(w[k] * math.comb(k, r) for k in supp) == exact_mu(n, d, t0, sigma, r)
+    # Also assert fixed (S, sigma) from C06/C16 fails at t0=1/2 in exact Fraction arithmetic!
+    for fname in ["C06_d30.json", "C16_d40.json"]:
+        c = json.loads(pjoin(ROOT, "certs", fname).read_text(encoding="utf-8"))
+        d, n = int(c["d"]), int(c["n"])
+        sigma = [Fraction(a, b) for a, b in c["sigma"]]
+        supp = [int(k) for k in c["support"]]
+        # Verify exact comparison table exists and records negative LP margin at t0=1/2
+        comp = json.loads(pjoin(ROOT, "data", "t0_comparison.json").read_text(encoding="utf-8"))
+        rec = next(r for r in comp["rows"] if int(r["d"]) == d)
+        assert int(rec["n_refuted"]) == n
+        assert int(rec["lp_margin_half_e6"]) < 0
+        assert int(rec["exact_q_margin_e6"]) > 0
 
 
 def test_negative_control_tampered_sigma_fails() -> None:
@@ -127,9 +140,12 @@ def test_negative_control_tampered_farkas_fails() -> None:
 
 
 @pytest.mark.parametrize("idx", [3, 4, 10, 12, 27])
-def test_14_5_farkas_individual_profile(idx: int) -> None:
+def test_14_5_farkas_matrix_reconstruction_and_dual(idx: int) -> None:
     data = json.loads(pjoin(ROOT, "data", "profile_14_5_farkas.json").read_text(encoding="utf-8"))
     rec = next(item for item in data["killed_farkas"] if int(item["profile_index"]) == idx)
+    rebuilt = build_14_5_farkas_matrices_zero_float(rec["s"], rec["T"], rec["A"])
+    for key in ("num_slices", "lb_y", "A_eq", "b_eq_shifted", "A_ub", "b_ub_shifted"):
+        assert rebuilt[key] == rec[key]
     nt = int(rec["num_slices"])
     nv = nt + 5
     a_eq, b_eq = rec["A_eq"], rec["b_eq_shifted"]

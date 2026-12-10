@@ -23,6 +23,14 @@ def comb_safe(n: int, k: int) -> int:
     return math.comb(n, k) if 0 <= k <= n else 0
 
 
+def ceil_div(num: int, den: int) -> int:
+    return -((-num) // den)
+
+
+def floor_div(num: int, den: int) -> int:
+    return num // den
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -50,7 +58,7 @@ def check_ast_zero_float(py_paths: List[Path]) -> Dict[str, int]:
 
 
 def exact_mu(n: int, d: int, t0: Fraction, sigma: List[Fraction], r: int) -> Fraction:
-    """Compute Theorem 1.3 exact binomial-basis moment mu_{n,d}(t0, sigma; r)."""
+    """Compute Eq. (2) exact binomial-basis moment mu_{n,d}(t0, sigma; r)."""
     base = 2 * t0 - 1
     pow2_d = Fraction(1, 1 << d)
     inner = Fraction(0)
@@ -65,14 +73,6 @@ def psi_int(t: int, m: int) -> int:
     t_abs = abs(t)
     q, rem = divmod(t_abs, m)
     return (m - rem) * q * q + rem * (q + 1) * (q + 1)
-
-
-def ceil_div(num: int, den: int) -> int:
-    return -((-num) // den)
-
-
-def floor_div(num: int, den: int) -> int:
-    return num // den
 
 
 def enumerate_14_5_newton_profiles() -> List[Dict[str, object]]:
@@ -126,6 +126,117 @@ def enumerate_14_5_newton_profiles() -> List[Dict[str, object]]:
                             ]
                             profiles.append({"s": [0, 14, s2, s3, s4, s5], "T": t_vec, "A": a_vec})
     return profiles
+
+
+def enumerate_14_5_slices_zero_float(
+    s_vec: List[int], a_vec: List[int]
+) -> List[Tuple[List[int], List[int], List[int], List[int]]]:
+    """Independently enumerate all valid (g0, g1, D_i) 1-coordinate slice types for a (14,5) profile."""
+    c13 = [math.comb(13, k) for k in range(14)]
+    s2, s3, s4, s5 = s_vec[2], s_vec[3], s_vec[4], s_vec[5]
+    slices: List[Tuple[List[int], List[int], List[int], List[int]]] = []
+    if a_vec[2] == 91:
+        allowed_a1_1 = [13]
+    elif a_vec[2] == 90:
+        allowed_a1_1 = [12, 13]
+    else:
+        allowed_a1_1 = [11, 12, 13]
+    allowed_a1_12 = list(range(a_vec[13] + 1))
+
+    for a1_1 in allowed_a1_1:
+        s1_1 = a1_1 - 13
+        s0_2 = s2 - s1_1 + 13
+        b3 = 13 * math.comb(12, 2) + s0_2 * 11
+        for s0_3 in range(-b3, c13[3] - b3 + 1):
+            s1_2 = s3 - s0_3 + s0_2
+            a1_2 = math.comb(13, 2) + s1_1 * 12 + s1_2
+            if not (0 <= a1_2 <= c13[2]):
+                continue
+            b4 = 13 * math.comb(12, 3) + s0_2 * math.comb(11, 2) + s0_3 * 10
+            b4_1 = math.comb(13, 3) + s1_1 * math.comb(12, 2) + s1_2 * 11
+            lo4 = max(-b4, b4_1 + s4 + s0_3 - c13[3])
+            hi4 = min(c13[4] - b4, b4_1 + s4 + s0_3)
+            if lo4 > hi4:
+                continue
+            for s0_4 in range(lo4, hi4 + 1):
+                s1_3 = s4 - s0_4 + s0_3
+                for a1_12 in allowed_a1_12:
+                    s0_5 = 13 + s1_1 * 12 + s1_2 * 11 + s1_3 * 10 + 9 * (s5 + s0_4) - a1_12
+                    s1_4 = s5 - s0_5 + s0_4
+                    s1_5 = s0_5
+                    s0 = [0, 13, s0_2, s0_3, s0_4, s0_5]
+                    s1 = [1, s1_1, s1_2, s1_3, s1_4, s1_5]
+                    a0 = [sum(s0[r] * comb_safe(13 - r, k - r) for r in range(6)) for k in range(14)]
+                    a1 = [sum(s1[r] * comb_safe(13 - r, k - r) for r in range(6)) for k in range(14)]
+                    if any(a0[k] < 0 or a0[k] > c13[k] or a1[k] < 0 or a1[k] > c13[k] for k in range(14)):
+                        continue
+                    t0_v = [((-1) ** j) * sum(s0[r] * comb_safe(r, j) * (1 << (5 - r)) for r in range(j, 6)) for j in range(6)]
+                    if t0_v[0] <= 0 or sum(psi_int(t0_v[j], c13[j]) for j in range(6)) > 32 * t0_v[0]:
+                        continue
+                    t1_v = [((-1) ** j) * sum(s1[r] * comb_safe(r, j) * (1 << (5 - r)) for r in range(j, 6)) for j in range(6)]
+                    if t1_v[0] <= 0 or sum(psi_int(t1_v[j], c13[j]) for j in range(6)) > 32 * t1_v[0]:
+                        continue
+                    s_diff = [s1[r] - s0[r] for r in range(5)]
+                    t_diff = [((-1) ** j) * sum(s_diff[r] * comb_safe(r, j) * (1 << (4 - r)) for r in range(j, 5)) for j in range(5)]
+                    diff_cap = 0
+                    for k in range(14):
+                        cap_k = min(c13[k], a0[k] + a1[k], 2 * c13[k] - a0[k] - a1[k])
+                        if (cap_k - abs(a1[k] - a0[k])) % 2 != 0:
+                            cap_k -= 1
+                        diff_cap += cap_k
+                    psi_d = [psi_int(t_diff[r], c13[r]) for r in range(5)]
+                    min_diff = sum(abs(a1[k] - a0[k]) for k in range(14))
+                    if ceil_div(max(min_diff, 32 * sum(psi_d)), 32) > floor_div(diff_cap, 32):
+                        continue
+                    psi_0 = [psi_int(t0_v[j], c13[j]) for j in range(6)]
+                    psi_1 = [psi_int(t1_v[j], c13[j]) for j in range(6)]
+                    slices.append((a1, psi_d, psi_0, psi_1))
+    return slices
+
+
+def build_14_5_farkas_matrices_zero_float(
+    s_vec: List[int], t_vec: List[int], a_vec: List[int]
+) -> Dict[str, object]:
+    """Reconstruct exact integer shifted matrices (A_eq, b_eq_shifted, A_ub, b_ub_shifted) from Theorem 4.1."""
+    c14 = [math.comb(14, k) for k in range(15)]
+    sl = enumerate_14_5_slices_zero_float(s_vec, a_vec)
+    nt = len(sl)
+    par = [abs(t_vec[j]) % 2 for j in range(1, 6)]
+    a_eq: List[List[int]] = [[1] * nt + [0] * 5]
+    b_eq: List[int] = [14]
+    for k in range(14):
+        a_eq.append([s[0][k] for s in sl] + [0] * 5)
+        b_eq.append((k + 1) * a_vec[k + 1])
+    a_eq.append([0] * nt + [2] * 5)
+    b_eq.append(32 * t_vec[0] - t_vec[0] * t_vec[0] - sum(par))
+    a_ub: List[List[int]] = []
+    b_ub: List[int] = []
+    for r in range(5):
+        row = [s[1][r] for s in sl] + [0] * 5
+        row[nt + r] = -2 * (r + 1)
+        a_ub.append(row)
+        b_ub.append((r + 1) * par[r])
+    for j in range(6):
+        row = [s[2][j] + s[3][j] for s in sl] + [0] * 5
+        rhs = 2 * 14 * (t_vec[0] * t_vec[0]) if j == 0 else 2 * (14 - j) * par[j - 1]
+        if j > 0:
+            row[nt + (j - 1)] -= 2 * (14 - j) * 2
+        if j < 5:
+            rhs += 2 * (j + 1) * par[j]
+            row[nt + j] -= 2 * (j + 1) * 2
+        a_ub.append(row)
+        b_ub.append(rhs)
+    lb_y = [ceil_div(psi_int(t_vec[j + 1], c14[j + 1]) - par[j], 2) for j in range(5)]
+    b_eq_s = [b_eq[r] - sum(a_eq[r][nt + j] * lb_y[j] for j in range(5)) for r in range(len(a_eq))]
+    b_ub_s = [b_ub[r] - sum(a_ub[r][nt + j] * lb_y[j] for j in range(5)) for r in range(len(a_ub))]
+    return {
+        "num_slices": nt,
+        "lb_y": lb_y,
+        "A_eq": a_eq,
+        "b_eq_shifted": b_eq_s,
+        "A_ub": a_ub,
+        "b_ub_shifted": b_ub_s,
+    }
 
 
 def verify_single_cert(cert_path: Path, expected_sha256: str | None = None) -> Dict[str, object]:
@@ -191,6 +302,11 @@ def verify_14_5_farkas(farkas_path: Path) -> Dict[str, object]:
     killed_ids = []
     for item in data["killed_farkas"]:
         idx = int(item["profile_index"])
+        # Independently reconstruct exact integer slice types & matrices from profile metadata!
+        rebuilt = build_14_5_farkas_matrices_zero_float(item["s"], item["T"], item["A"])
+        for key in ("num_slices", "lb_y", "A_eq", "b_eq_shifted", "A_ub", "b_ub_shifted"):
+            if rebuilt[key] != item[key]:
+                raise AssertionError(f"Independent slice matrix mismatch on profile #{idx} field {key}")
         nt = int(item["num_slices"])
         nv = nt + 5
         a_eq = item["A_eq"]
@@ -238,7 +354,6 @@ def verify_asymptotics(asymp_path: Path, cert_summaries: List[Dict[str, object]]
 
 
 def verify_algebraic_identities() -> Dict[str, int]:
-    # Check bias_convex_envelope on rational pairs (t0, t0*)
     pairs = [
         (Fraction(1, 2), Fraction(1, 2)),
         (Fraction(1, 3), Fraction(51, 100)),
@@ -251,8 +366,6 @@ def verify_algebraic_identities() -> Dict[str, int]:
         rhs = t0s * t0s
         if lhs > rhs or (rhs - lhs) != (t0s - t0) * (t0s - t0):
             raise AssertionError("Convex bias identity failed")
-    # Verify exact Bernstein generating identity G(1 - 2*zeta) = B_n[Q](zeta) for NAE3 (n=3, d=2)
-    # NAE3: Q = [0, 1, 1, 0], t0 = 3/4, t1 = 0, t2 = -3/4 => G(z) = (3/4)*(1 - z^2)
     q_nae = [Fraction(0), Fraction(1), Fraction(1), Fraction(0)]
     t_nae = [Fraction(3, 4), Fraction(0), Fraction(-3, 4)]
     for num in range(7):

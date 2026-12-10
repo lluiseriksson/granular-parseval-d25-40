@@ -38,11 +38,11 @@
 \maketitle
 
 \begin{abstract}\emergencystretch=1.5em
-We resolve Open Problems 8.1 and 8.2 of the $2^d$-Granular Parseval framework (\texttt{ARR-2026-\allowbreak 783NR17\allowbreak VBE9XSVWM}) together with discrete Parseval integration from \texttt{ARR-2026-\allowbreak 29QE0D\allowbreak RE749P89CT}. First, we construct and machine-verify $16$ new exact-$\mathbb{Q}$ $(d+1)$-node Lagrange--Farkas certificates covering all consecutive degrees $d \in \{25,\dots,40\}$, proving that the unconditional $2^d$-Granular Parseval block-sensitivity bound $B_d^{\mathrm{GP}}$ breaks strictly below $0.49\,d^2$ starting at $d=33$ ($B_{33}^{\mathrm{GP}} \le 533 \approx 0.48944\,d^2$) and reaches $B_{40}^{\mathrm{GP}} \le 777 \approx 0.48562\,d^2$. Second, we identify and formalize a quadratic broken-symmetry bias convexity law $(2t_0^*-1)t_0 + (t_0 - t_0^2) \le (t_0^*)^2$: while fixing $t_0^*=1/2$ fails to certify $n=442$ at $d=30$ and $n=778$ at $d=40$, shifted rational anchors $t_0^* = 13/25$ and $t_0^* = 51/100$ yield strictly positive exact margins. Third, via Chebyshev-basis cutting-plane linear programs stabilized at $200$-digit decimal precision, we trace the $2^d$-Granular Parseval trajectory up to $d=90$ ($B_{90}^{\mathrm{GP}} \le 3916 \approx 0.48346\,d^2$) and show that the dual Fourier multipliers exhibit Period-4 quadrature alternation governing the Bernstein generating function $G(1-2\zeta) = B_n[p](\zeta)$ at $z = \pm i$. Finally, we derive a per-level Fourier energy and parity-coupled slice theorem ($E_j \equiv T_j \pmod 2$) and produce exact integer Farkas infeasibility vectors that eliminate $5$ of the $29$ surviving $(14,5)$ integer Newton profiles ($\#3, \#4, \#10, \#12, \#27$), reducing the open $(14,5)$ frontier to $24$ candidates. Every exact certificate ($d=25\text{--}40$ and all five $(14,5)$ Farkas refutations) and general theorem is formally verified in \texttt{Init}-only Lean~4.36.0 (\texttt{-DwarningAsError=\allowbreak true}, zero \texttt{sorryAx}, zero \texttt{ofReduceBool}, standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only) and audited by an AST-pure zero-float Python suite.
+We resolve Open Problems 8.1 and 8.2 of the $2^d$-Granular Parseval framework (\texttt{ARR-2026-\allowbreak 783NR17\allowbreak VBE9XSVWM}) together with discrete Parseval integration from \texttt{ARR-2026-\allowbreak 29QE0D\allowbreak RE749P89CT}. First, we construct $16$ new exact-$\mathbb{Q}$ $(d+1)$-node Lagrange--Farkas certificates covering all consecutive degrees $d \in \{25,\dots,40\}$, proving that the unconditional $2^d$-Granular Parseval block-sensitivity bound $B_d^{\mathrm{GP}}$ breaks strictly below $0.49\,d^2$ starting at $d=33$ ($B_{33}^{\mathrm{GP}} \le 533 \approx 0.48944\,d^2$) and reaches $B_{40}^{\mathrm{GP}} \le 777 \approx 0.48562\,d^2$. Second, we formalize a quadratic broken-symmetry bias convexity law $(2t_0^*-1)t_0 + (t_0 - t_0^2) \le (t_0^*)^2$: while fixing $t_0^*=1/2$ fails to certify $n=442$ at $d=30$ and $n=778$ at $d=40$, shifted rational anchors $t_0^* = 13/25$ and $t_0^* = 51/100$ yield strictly positive exact margins. Third, via Chebyshev-basis cutting-plane linear programs stabilized at $200$-digit decimal precision, we trace the $2^d$-Granular Parseval trajectory up to $d=90$ ($B_{90}^{\mathrm{GP}} \le 3916 \approx 0.48346\,d^2$) and show that the dual multipliers exhibit Period-4 alternation on levels $j=8\dots 20$ (and $j=33\dots 40$ at $d=40$), corresponding to quadrant evaluations $z = \pm i$ of the Bernstein generating function $G(1-2\zeta) = B_n[p](\zeta)$. Finally, we prove a per-level Fourier energy and parity-coupled slice theorem ($E_j \equiv T_j \pmod 2$) and produce pure integer Farkas infeasibility vectors that eliminate $5$ of the $29$ surviving $(14,5)$ integer Newton profiles ($\#3, \#4, \#10, \#12, \#27$), reducing the open $(14,5)$ frontier to $24$ candidates. In \texttt{Init}-only Lean~4.36.0 (\texttt{-DwarningAsError=\allowbreak true}, zero \texttt{sorryAx}, zero \texttt{ofReduceBool}), we formally verify all algebraic and finite-list soundness primitives together with kernel \texttt{by decide} proofs checking every rational moment/margin certificate ($d=25\text{--}40$) and all five integer Farkas matrices, while an AST-pure zero-float Python suite independently re-enumerates all $29$ Newton profiles and reconstructs every slice-type matrix from first principles.
 \end{abstract}
 
 \section{Introduction}
-Bounding the block sensitivity $\bs(f)$ of a Boolean function $f:\{0,1\}^N \to \{0,1\}$ of real multilinear polynomial degree $d = \degR(f)$ is a central problem in Boolean analysis~\cite{nisan1994degree,talagrand1996much}. By shifting a maximally sensitive input to $0^n$ and restricting to one representative coordinate per sensitive block, any counterexample to $\bs(f) \le n-1$ produces an $n$-variable Boolean function $g:\{0,1\}^n \to \{0,1\}$ with $\degR(g) \le d$, $g(0^n) = 0$, and $g(e_i) = 1$ for all $i \in [n]$. Let $B_d^{\mathrm{GP}}$ denote the tightest upper bound provable via $2^d$-Granular Parseval symmetrization~\cite{airr2026granular24}, so that every degree-$d$ Boolean function satisfies $\bs(f) \le B_d^{\mathrm{GP}}$.
+Bounding the block sensitivity $\bs(f)$ of a Boolean function $f:\{0,1\}^N \to \{0,1\}$ of real multilinear polynomial degree $d = \degR(f)$ is a central problem in Boolean analysis~\cite{nisan1994degree,talagrand1996much}. By shifting a maximally sensitive input to $0^n$ and restricting to one representative coordinate per sensitive block, any counterexample to $\bs(f) \le n-1$ produces an $n$-variable Boolean function $g:\{0,1\}^n \to \{0,1\}$ with $\degR(g) \le d$, $g(0^n) = 0$, and $g(e_i) = 1$ for all $i \in [n]$~\cite{airr2026granular24}. Let $B_d^{\mathrm{GP}}$ denote the tightest upper bound provable via $2^d$-Granular Parseval symmetrization, so that every degree-$d$ Boolean function satisfies $\bs(f) \le B_d^{\mathrm{GP}}$.
 
 Prior exact-$\Q$ work~\cite{airr2026granular24} established $(d+1)$-node Lagrange--Farkas certificates for $d = 4,\dots,24$, reaching $B_{24}^{\mathrm{GP}} \le 283$ ($0.49132\,d^2$) with all certificates pinned to the symmetric bias $t_0^* = 1/2$, while leaving open:
 \begin{enumerate}
@@ -50,10 +50,10 @@ Prior exact-$\Q$ work~\cite{airr2026granular24} established $(d+1)$-node Lagrang
   \item Closing or tightening the $29$ surviving integer Newton profiles at $(n,d) = (14,5)$ left unrefuted by single-profile $2^5$-Granular Parseval (Open Problem~8.2 of~\cite{airr2026granular24}).
 \end{enumerate}
 
-In this work we advance both fronts with completely reproducible, kernel-checked exact mathematics.
+In this work we advance both fronts with completely reproducible artifacts and explicitly demarcated formal verification boundaries (Section~\ref{sec:verif}).
 
 \section{Broken-Symmetry Bias Relaxation and Sparse Duality}
-Let $p(k) = \E_{|x|=k}[g(x)] \in [0,1]$ satisfy $p(0)=0$ and $p(1)=1$, and let $t_j = \sum_{|S|=j} \hat{g}(S)$ so that $t_0 = \E[g] = \sum_S \hat{g}(S)^2$. Every degree-$d$ Boolean function satisfies $2^d \hat{g}(S) \in \Z$, yielding the $2^d$-Granular Parseval inequality $\sum_{j=1}^d |t_j| \le 2^d (t_0 - t_0^2)$.
+Let $p(k) = \E_{|x|=k}[g(x)] \in [0,1]$ denote the uniform Hamming-weight average of a candidate counterexample $g:\{0,1\}^n \to \{0,1\}$ ($\degR(g) \le d$), so $p(0)=0$ and $p(1)=1$, and let $t_j = \sum_{|S|=j} \hat{g}(S)$ so that $t_0 = \E[g] = \sum_S \hat{g}(S)^2$ by Parseval. Because every degree-$d$ Boolean function satisfies $2^d \hat{g}(S) \in \Z$, $(2^d \hat{g}(S))^2 \ge |2^d \hat{g}(S)|$, yielding the $2^d$-Granular Parseval bound $\sum_{j=1}^d |t_j| \le 2^d (t_0 - t_0^2)$~\cite{airr2026granular24}.
 
 \begin{theorem}[Broken-Symmetry Quadratic Bias Envelope]\label{thm:bias}
 For every rational $t_0 \in \Q$ and every rational anchor $t_0^* \in \Q$,
@@ -64,99 +64,125 @@ In Lean~4.36.0 (\texttt{GranularParseval48.bias\_convex\_envelope}), clearing po
 \end{theorem}
 
 \begin{proof}
-Expanding $(t_0^* - t_0)^2 \ge 0$ directly cancels the quadratic terms on the right-hand side of $(t_0^*)^2 - (t_0^* - t_0)^2 = 2t_0^* t_0 - t_0^2 = (2t_0^* - 1)t_0 + (t_0 - t_0^2)$.
+Expanding $(t_0^* - t_0)^2 \ge 0$ directly cancels the quadratic terms: $(t_0^*)^2 - (t_0^* - t_0)^2 = 2t_0^* t_0 - t_0^2 = (2t_0^* - 1)t_0 + (t_0 - t_0^2)$.
 \end{proof}
 
-Combining Theorem~\ref{thm:bias} with forward-difference binomial moments
+\begin{proposition}[Sparse $(d+1)$-Node Lagrange--Farkas Criterion]\label{prop:lf}
+Fix $1 \le d \le n$, $t_0^* \in \Q$, and $\sigma \in (\Q \cap [-1,1])^d$. Define the exact binomial moments
 \begin{equation}\label{eq:mu}
-\mu_{n,d}(t_0^*, \sigma; r) := \left((2t_0^* - 1) + 2^{-d} \sum_{j=1}^{\min(d,r)} (-1)^j \sigma_j \binom{r}{j}\right)\binom{n}{r} 2^{-r}, \qquad r = 0,\dots,d,
+\mu_{n,d}(t_0^*, \sigma; r) := \left((2t_0^* - 1) + 2^{-d} \sum_{j=1}^{\min(d,r)} (-1)^j \sigma_j \binom{r}{j}\right)\binom{n}{r} 2^{-r}, \qquad r = 0,\dots,d.
 \end{equation}
-yields the Sparse $(d+1)$-Node Lagrange--Farkas criterion: if $S \subseteq \{0,\dots,n\}$ has $|S| = d+1$, $\{0,1\} \subseteq S$, $\sigma \in (\Q \cap [-1,1])^d$, and weights $\{w_k\}_{k \in S}$ solve $\sum_{k \in S} w_k \binom{k}{r} = \mu_{n,d}(t_0^*,\sigma;r)$ for $0 \le r \le d$ with $w_1 + \sum_{k \in S, k \ge 2} \min(w_k, 0) > (t_0^*)^2$, then no degree-$d$ function with $g(0^n)=0$ and $g(e_i)=1$ exists for $n$ variables.
+If a support $S \subseteq \{0,\dots,n\}$ with $|S| = d+1$, $\{0,1\} \subseteq S$, and weights $\{w_k\}_{k \in S} \subset \Q$ satisfy $\sum_{k \in S} w_k \binom{k}{r} = \mu_{n,d}(t_0^*,\sigma;r)$ for all $0 \le r \le d$ together with $w_1 + \sum_{k \in S, k \ge 2} \min(w_k, 0) > (t_0^*)^2$, then no degree-$d$ Boolean function $g:\{0,1\}^n \to \{0,1\}$ satisfies $g(0^n)=0$ and $g(e_i)=1$ for all $i \in [n]$; hence $\bs(f) \le n-1$ for every degree-$d$ Boolean function $f$.
+\end{proposition}
 
-Crucially, Theorem~\ref{thm:bias} allows $t_0^* \neq 1/2$. At $(d,n)=(30,442)$ and $(d,n)=(40,778)$, fixing $t_0^* = 1/2$ produces negative LP dual margins ($-7.85 \times 10^{-3}$ and $-1.69 \times 10^{-3}$), whereas shifting to $t_0^* = 13/25$ and $t_0^* = 51/100$ recovers strictly positive exact rational margins ($+4.795 \times 10^{-4}$ and $+1.933 \times 10^{-4}$). Even where $t_0^*=1/2$ succeeds ($d=26,28,32$), shifting $t_0^*$ increases exact Farkas margins by up to $55\%$.
+\begin{proof}
+Since $\degR(p) \le d$, Newton forward interpolation yields $p(k) = \sum_{r=0}^d (\Delta^r p(0))\binom{k}{r}$. Evaluating $t_j = 2^{-n}\sum_{k=0}^n \binom{n}{k} p(k) K_j(k;n)$ via Krawtchouk orthogonality
+\[
+\sum_{k=0}^n \binom{n}{k}\binom{k}{r} K_j(k;n) = (-1)^j \binom{n}{r} 2^{n-r}\binom{r}{j} \quad (j \le r,\text{ zero otherwise})
+\]
+yields
+\[\sum_{k \in S} w_k p(k) = \sum_{r=0}^d (\Delta^r p(0)) \mu_{n,d}(t_0^*,\sigma;r) = (2t_0^* - 1)t_0 + 2^{-d}\sum_{j=1}^d \sigma_j t_j.\]
+Since $|\sigma_j| \le 1$, Theorem~\ref{thm:bias} and $2^d$-Granular Parseval upper-bound the right-hand side by $(2t_0^*-1)t_0 + (t_0 - t_0^2) \le (t_0^*)^2$. Conversely, $p(0)=0$, $p(1)=1$, and $0 \le p(k) \le 1$ imply $\sum_{k \in S} w_k p(k) \ge w_1 + \sum_{k \in S, k \ge 2}\min(w_k,0)$ (formally checked for general scaled integer lists by \texttt{lagrange\_farkas\_sum\_lower} and \texttt{lagrange\_farkas\_contradiction}), contradicting strict Farkas positivity $> (t_0^*)^2$.
+\end{proof}
+
+Crucially, Theorem~\ref{thm:bias} frees $t_0^*$ from $1/2$. As archived in \texttt{data/t0\_comparison.json} (generated by \texttt{scripts/solve\_mpmath\_lp.py}), at $(d,n)=(30,442)$ and $(d,n)=(40,778)$ fixing $t_0^* = 1/2$ yields negative dual LP margins ($-7.852 \times 10^{-3}$ and $-1.690 \times 10^{-3}$), whereas shifting to $t_0^* = 13/25$ and $t_0^* = 51/100$ recovers strictly positive exact margins ($+4.795 \times 10^{-4}$ and $+1.933 \times 10^{-4}$). Even where $t_0^*=1/2$ suffices ($d=26,28,32$), shifting $t_0^*$ boosts the LP margin by $57.7\%$ ($d=26$), $42.7\%$ ($d=28$), and $50.3\%$ ($d=32$).
 
 \section{Certified Extensions \texorpdfstring{$d = 25\dots 40$}{d = 25..40} and Period-4 Asymptotics}
-Naive float64 linear programming in the binomial basis fails numerically for $d \ge 18$ because $\binom{n}{r}$ spans $> 10^{25}$. Evaluating the Chebyshev-to-Krawtchouk moment map $M_{j,r}$ at $200$-digit decimal precision (\texttt{mpmath}), solving the stabilized dual LP over $\{0,\dots,n\}$, extracting the $(d+1)$-node support $S$, refining $\sigma$ via an exact inverse basis matrix $B_S^{-1}$, and quantizing to dyadic rationals $\sigma_j \in 2^{-K}\Z \cap [-1,1]$ yields compact exact rational certificates for all $16$ degrees $d = 25,\dots,40$.
+Naive float64 linear programming in the binomial basis fails numerically for $d \ge 18$ because $\binom{n}{r}$ spans $> 10^{25}$. Evaluating the Chebyshev-to-Krawtchouk moment map at $200$-digit decimal precision (\texttt{mpmath}), solving the stabilized dual LP over $\{0,\dots,n\}$, extracting the $(d+1)$-node support $S$, refining $\sigma$ via an exact inverse basis matrix $B_S^{-1}$, and quantizing to dyadic rationals $\sigma_j \in 2^{-K}\Z \cap [-1,1]$ yields compact exact rational certificates for all $16$ degrees $d = 25,\dots,40$.
 
 \begin{theorem}[Certified Bounds for $d = 25,\dots,40$]\label{thm:d25_40}
-For every $d \in \{25,\dots,40\}$, the exact-$\Q$ certificate in Table~\ref{tab:certs} satisfies all $(d+1)$ moment identities~\eqref{eq:mu} and strict Farkas positivity, proving $\bs(f) \le B_d^{\mathrm{GP}}$ unconditionally. Starting at $d=33$, $B_d^{\mathrm{GP}} < 0.49\,d^2$ for all certified $d \in \{33,\dots,40\}$.
+For every $d \in \{25,\dots,40\}$, the exact-$\Q$ certificate in Table~\ref{tab:certs} satisfies all $(d+1)$ moment identities~\eqref{eq:mu} and strict Farkas positivity, proving $\bs(f) \le B_d^{\mathrm{GP}}$ unconditionally via Proposition~\ref{prop:lf}. Starting at $d=33$, $B_d^{\mathrm{GP}} < 0.49\,d^2$ for all certified $d \in \{33,\dots,40\}$.
 \end{theorem}
 
 \begin{table}[t]
 \centering
-\caption{All $16$ newly certified exact-$\Q$ $2^d$-Granular Parseval bounds ($d=25\text{--}40$), with dyadic quantization $2^{-K}$, non-symmetric anchor $t_0^*$, scaled common-denominator bit-length, and Lean kernel theorem names.}
+\caption{All $16$ newly certified exact-$\Q$ $2^d$-Granular Parseval bounds ($d=25\text{--}40$), with dyadic quantization $2^{-K}$, rational anchor $t_0^*$, scaled common-denominator bit-length, exact margin, and Lean~4.36.0 kernel theorem name.}
 \label{tab:certs}
-\small
-\begin{tabular}{@{}rrrrrrrr@{}}
+\footnotesize
+\begin{tabular}{@{}rrrrrrrl@{}}
 \toprule
-$d$ & $n_{\mathrm{ref}}$ & $B_d^{\mathrm{GP}}$ & $B_d^{\mathrm{GP}}/d^2$ & $t_0^*$ & $K$ & $\lceil \log_2 D_{\mathrm{com}}\rceil$ & Margin ($\times 10^{-3}$) \\
+$d$ & $n_{\mathrm{ref}}$ & $B_d^{\mathrm{GP}}$ & $B_d^{\mathrm{GP}}/d^2$ & $t_0^*$ & $K$ & $\lceil \log_2 D_{\mathrm{com}}\rceil$ & Margin ($\times 10^{-3}$) / Lean Thm. \\
 \midrule
-25 & 308 & 307 & 0.49120 & $1/2$    & 16 & 424  & $+5.776$ \\
-26 & 333 & 332 & 0.49112 & $51/100$ & 16 & 465  & $+13.849$ \\
-27 & 359 & 358 & 0.49108 & $1/2$    & 16 & 487  & $+11.263$ \\
-28 & 386 & 385 & 0.49107 & $49/100$ & 16 & 526  & $+18.042$ \\
-29 & 414 & 413 & 0.49108 & $1/2$    & 12 & 518  & $+9.002$ \\
-30 & 442 & 441 & 0.49000 & $13/25$  & 16 & 589  & $+0.480$ \\
-31 & 473 & 472 & 0.49116 & $1/2$    & 16 & 635  & $+7.316$ \\
-32 & 504 & 503 & 0.49121 & $49/100$ & 16 & 689  & $+3.051$ \\
-33 & 534 & 533 & 0.48944 & $1/2$    & 24 & 684  & $+1.559$ \\
-34 & 566 & 565 & 0.48875 & $1/2$    & 24 & 699  & $+5.881$ \\
-35 & 598 & 597 & 0.48735 & $1/2$    & 16 & 829  & $+2.526$ \\
-36 & 632 & 631 & 0.48688 & $1/2$    & 24 & 894  & $+4.822$ \\
-37 & 667 & 666 & 0.48649 & $1/2$    & 16 & 881  & $+2.381$ \\
-38 & 703 & 702 & 0.48615 & $1/2$    & 24 & 956  & $+5.952$ \\
-39 & 740 & 739 & 0.48586 & $1/2$    & 16 & 889  & $+2.530$ \\
-40 & 778 & 777 & 0.48562 & $51/100$ & 24 & 1034 & $+0.193$ \\
+25 & 308 & 307 & 0.49120 & $1/2$    & 16 & 424  & $+5.776$ (\texttt{cert\_d25\_ok}) \\
+26 & 333 & 332 & 0.49112 & $51/100$ & 16 & 465  & $+13.849$ (\texttt{cert\_d26\_ok}) \\
+27 & 359 & 358 & 0.49108 & $1/2$    & 16 & 487  & $+11.263$ (\texttt{cert\_d27\_ok}) \\
+28 & 386 & 385 & 0.49107 & $49/100$ & 16 & 526  & $+18.042$ (\texttt{cert\_d28\_ok}) \\
+29 & 414 & 413 & 0.49108 & $1/2$    & 12 & 518  & $+9.002$ (\texttt{cert\_d29\_ok}) \\
+30 & 442 & 441 & 0.49000 & $13/25$  & 16 & 589  & $+0.480$ (\texttt{cert\_d30\_ok}) \\
+31 & 473 & 472 & 0.49116 & $1/2$    & 16 & 635  & $+7.316$ (\texttt{cert\_d31\_ok}) \\
+32 & 504 & 503 & 0.49121 & $49/100$ & 16 & 689  & $+3.051$ (\texttt{cert\_d32\_ok}) \\
+33 & 534 & 533 & 0.48944 & $1/2$    & 24 & 684  & $+1.559$ (\texttt{cert\_d33\_ok}) \\
+34 & 566 & 565 & 0.48875 & $1/2$    & 24 & 699  & $+5.881$ (\texttt{cert\_d34\_ok}) \\
+35 & 598 & 597 & 0.48735 & $1/2$    & 16 & 829  & $+2.526$ (\texttt{cert\_d35\_ok}) \\
+36 & 632 & 631 & 0.48688 & $1/2$    & 24 & 894  & $+4.822$ (\texttt{cert\_d36\_ok}) \\
+37 & 667 & 666 & 0.48649 & $1/2$    & 16 & 881  & $+2.381$ (\texttt{cert\_d37\_ok}) \\
+38 & 703 & 702 & 0.48615 & $1/2$    & 24 & 956  & $+5.952$ (\texttt{cert\_d38\_ok}) \\
+39 & 740 & 739 & 0.48586 & $1/2$    & 16 & 889  & $+2.530$ (\texttt{cert\_d39\_ok}) \\
+40 & 778 & 777 & 0.48562 & $51/100$ & 24 & 1034 & $+0.193$ (\texttt{cert\_d40\_ok}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-To probe the asymptotic limit as $d \to \infty$, we observe that the dual Fourier multipliers $\sigma_j$ exhibit structured Period-4 alternation $(+1,+1,-1,-1,\dots)$ on the dominant low- and mid-frequency levels (Figure~\ref{fig:wave}). By the Bernstein Generating-Function identity,
+To probe the large-$d$ asymptotics, observe that after boundary transitions at $j = 1,\dots,7$, the optimal dual multipliers $\sigma_j$ lock into clean Period-4 alternation $(+1,+1,-1,-1,\dots)$ on intermediate levels $j = 8,\dots,20$ (and resume on $j = 33,\dots,40$ at $d=40$; Figure~\ref{fig:wave}(b)). By the Bernstein Generating-Function identity,
 \begin{equation}\label{eq:bernstein}
 G(z) := \sum_{j=0}^d t_j z^j = \sum_{k=0}^n \binom{n}{k} p(k) \left(\frac{1-z}{2}\right)^k \left(\frac{1+z}{2}\right)^{n-k} = B_n[p]\!\left(\frac{1-z}{2}\right),
 \end{equation}
-evaluating $\sum_{j=1}^d \sigma_j t_j$ along Period-4 quadrature selects complex quadrant evaluations $\mathrm{Re}(\alpha G(i))$ at $z = \pm i$ ($\zeta = (1 \mp i)/2$), tightly coupling $[0,1]$-interval positivity of $B_n[p]$ with unit-disk Fourier bounds. Extending our Chebyshev cutting-plane LP with $200$-digit moments beyond $d=40$ gives upper bounds $B_{42}^{\mathrm{GP}} \le 857$ ($0.48583\,d^2$), $B_{50}^{\mathrm{GP}} \le 1213$ ($0.48520\,d^2$), $B_{54}^{\mathrm{GP}} \le 1412$ ($0.48422\,d^2$), $B_{70}^{\mathrm{GP}} \le 2369$ ($0.48347\,d^2$), and $B_{90}^{\mathrm{GP}} \le 3916$ ($0.48346\,d^2$), demonstrating persistent sub-$0.485\,d^2$ stabilization (Figure~\ref{fig:bounds}). We emphasize that $d=25\dots 40$ carry exact-$\Q$ Lean~4.36.0 kernel proofs, whereas $d=42\dots 90$ are numerical LP refutation thresholds.
+a Period-4 linear functional $\sum_{j} \mathrm{Re}(\alpha\,i^j)\, t_j = \mathrm{Re}(\alpha\,G(i))$ probes complex quadrant nodes $z = \pm i$ ($\zeta = (1 \mp i)/2$), coupling $[0,1]$-interval positivity of $B_n[p]$ with unit-disk Fourier bounds. Extending our Chebyshev cutting-plane LP with $200$-digit moments beyond $d=40$ gives upper bounds $B_{42}^{\mathrm{GP}} \le 857$ ($0.48583\,d^2$), $B_{50}^{\mathrm{GP}} \le 1213$ ($0.48520\,d^2$), $B_{54}^{\mathrm{GP}} \le 1412$ ($0.48422\,d^2$), $B_{70}^{\mathrm{GP}} \le 2369$ ($0.48347\,d^2$), and $B_{90}^{\mathrm{GP}} \le 3916$ ($0.48346\,d^2$), showing persistent sub-$0.485\,d^2$ stabilization (Figure~\ref{fig:bounds}). As noted earlier, $d=25\dots 40$ carry exact-$\Q$ Lean kernel checks, whereas $d=42\dots 90$ are numerical LP thresholds.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\textwidth]{../figures/fig1_bounds_vs_degree.png}
-\caption{Normalized $2^d$-Granular Parseval bounds $B_d^{\mathrm{GP}}/d^2$ for $d=4\text{--}90$, showing prior exact-$\Q$ bounds ($d=4\text{--}24$), our Lean-certified exact-$\Q$ extension ($d=25\text{--}40$) breaking $0.49\,d^2$ at $d=33$, and stabilized Chebyshev-LP thresholds reaching $0.48346\,d^2$ at $d=90$.}
+\caption{Normalized $2^d$-Granular Parseval bounds $B_d^{\mathrm{GP}}/d^2$ for $d=4\text{--}90$, showing prior exact-$\Q$ bounds ($d=4\text{--}24$), our certified exact-$\Q$ extension ($d=25\text{--}40$) breaking $0.49\,d^2$ at $d=33$, and stabilized Chebyshev-LP thresholds reaching $0.48346\,d^2$ at $d=90$.}
 \label{fig:bounds}
 \end{figure}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{../figures/fig2_broken_symmetry_and_wave.png}
-\caption{(a) Exact rational Lagrange--Farkas margins for $d=25\text{--}40$, highlighting shifted $t_0^* \neq 1/2$ anchors at $d \in \{26,28,30,32,40\}$. (b) Period-4 phase alternation of dual multipliers $\sigma_j$ at $d=36$ ($n=632$) and $d=40$ ($n=778$).}
+\caption{(a) Exact rational Lagrange--Farkas margins for $d=25\text{--}40$, highlighting shifted $t_0^* \neq 1/2$ anchors at $d \in \{26,28,30,32,40\}$. (b) Period-4 phase alternation of dual multipliers $\sigma_j$ on intermediate and high levels at $d=36$ ($n=632$) and $d=40$ ($n=778$).}
 \label{fig:wave}
 \end{figure}
 
 \section{Exact Per-Level Coordinate-Slice Pruning at \texorpdfstring{$(n,d)=(14,5)$}{(n,d)=(14,5)}}
-Prior exhaustive enumeration~\cite{airr2026granular24} left $29$ candidate integer Newton profiles $A = (A_0,\dots,A_{14})$ satisfying single-profile $2^5$-Granular Parseval at $(n,d)=(14,5)$. We sharpen this by coupling all $14$ single-coordinate restrictions $g(x) = g_0^{(i)}(x_{-i})(1-x_i) + g_1^{(i)}(x_{-i})x_i$ with level-by-level Fourier Parseval energies $E_j := 2^{10}\sum_{|S|=j}\hat{g}(S)^2 \in \Z_{\ge 0}$.
+For an integer $T \in \Z$ and bin count $M \in \Z_{>0}$ with $|T| = qM + r$ ($0 \le r < M$), let
+\begin{equation}\label{eq:psi}
+\psi(T, M) := (M - r)\,q^2 + r\,(q + 1)^2
+\end{equation}
+be the minimum sum of squares $\sum_{\ell=1}^M a_\ell^2$ over integers $a_\ell \in \Z$ satisfying $\sum_{\ell=1}^M a_\ell = T$. Prior exhaustive Newton-profile enumeration~\cite{airr2026granular24} left $29$ candidate integer Newton profiles (indexed $0$-based $\#0\dots \#28$ in \texttt{data/profile\_14\_5\_farkas.json}) with weight counts $A = (A_0,\dots,A_{14})$ satisfying $2^5$-Granular Parseval at $(n,d)=(14,5)$. For any coordinate $i \in [14]$, restrict $g$ to $x_i=0$ and $x_i=1$ via $g(x) = g_0^{(i)}(x_{-i})(1-x_i) + g_1^{(i)}(x_{-i})x_i$ ($g_0^{(i)}, g_1^{(i)}:\{0,1\}^{13}\to\{0,1\}$), and let $D_i := g_1^{(i)} - g_0^{(i)} : \{0,1\}^{13} \to \{-1,0,1\}$. Define the $2^5$-scaled Fourier sums $T_j(g) := 2^5 \sum_{|S|=j}\hat{g}(S)$ and $T_j(g_b^{(i)}) := 2^5 \sum_{|S|=j, i \notin S} \hat{g}_b^{(i)}(S)$ ($b \in \{0,1\}$, $j=0\dots 5$), and the $2^4$-scaled derivative sum $T_r(D_i) := 2^4 \sum_{|S|=r, i \notin S} \hat{D}_i(S)$ ($r=0\dots 4$), together with exact level energies $E_j := \sum_{|S|=j}(2^5\hat{g}(S))^2 \in \Z_{\ge 0}$ ($E_0 = T_0^2$).
 
 \begin{theorem}[Per-Level Derivative \& Parallelogram Slice Coupling]\label{thm:slices}
-For any $(14,5)$ Boolean function with scaled weight-level sums $T_j = 2^5 \sum_{|S|=j}\hat{g}(S)$ and exact level energies $E_1,\dots,E_5$, the following hold:
+For any $(14,5)$ degree-$5$ Boolean function $g$ with exact level energies $E_1,\dots,E_5$, the following hold:
 \begin{enumerate}
-  \item $E_j \equiv T_j \pmod 2$ for $j=1,\dots,5$, $E_j \ge \psi(T_j, \binom{14}{j})$, and $\sum_{j=1}^5 E_j = 32\,T_0 - T_0^2$;
-  \item Each coordinate slice $D_i = g_1^{(i)} - g_0^{(i)}$ has degree $\le 4$ and $2^4 \hat{D}_i(S) = -2^5 \hat{g}(S \cup \{i\}) \in \Z$, giving $\sum_{i=1}^{14} \psi(T_r(D_i), \binom{13}{r}) \le (r+1) E_{r+1}$ for each $r \in \{0,\dots,4\}$;
-  \item By $(a+b)^2 + (a-b)^2 = 2a^2 + 2b^2$, summing across all $14$ slices yields $\sum_{i=1}^{14} \big(\psi(T_j(g_0^{(i)}),\binom{13}{j}) + \psi(T_j(g_1^{(i)}),\binom{13}{j})\big) \le 2(14-j)E_j + 2(j+1)E_{j+1}$ for $j=0,\dots,5$ (with $E_0 = T_0^2$, $E_6 = 0$).
+  \item $E_j \equiv T_j(g) \pmod 2$, $E_j \ge \psi(T_j(g), \binom{14}{j})$ for $j=1,\dots,5$, and $\sum_{j=1}^5 E_j = 32\,T_0(g) - T_0(g)^2$;
+  \item $\sum_{i=1}^{14} \psi(T_r(D_i), \binom{13}{r}) \le (r+1) E_{r+1}$ for each $r \in \{0,\dots,4\}$;
+  \item $\sum_{i=1}^{14} \big(\psi(T_j(g_0^{(i)}),\binom{13}{j}) + \psi(T_j(g_1^{(i)}),\binom{13}{j})\big) \le 2(14-j)E_j + 2(j+1)E_{j+1}$ for all $j \in \{0,\dots,5\}$ (with $E_6 := 0$).
 \end{enumerate}
 \end{theorem}
 
-Exhaustively enumerating valid $(g_0^{(i)}, g_1^{(i)}, D_i)$ slice types for each of the $29$ profiles and testing the coupled system $A_{\mathrm{eq}} v = b_{\mathrm{eq}}$, $A_{\mathrm{ub}} v \le b_{\mathrm{ub}}$ in nonnegative shifted variables $v \ge 0$ ($x_t \ge 0$, $y_j - \mathrm{lb}_j \ge 0$) produces pure integer Farkas infeasibility vectors $u_{\mathrm{eq}}, u_{\mathrm{ub}}$ ($u_{\mathrm{ub}} \ge 0$, $u^\top A \ge 0$, $u^\top b_{\mathrm{shift}} < 0$) for $5$ profiles: $\#3, \#4, \#10, \#12, \#27$ (Figure~\ref{fig:slices}). Every one of these $5$ refutations is kernel-verified in Lean~4.36.0 (\texttt{GranularParseval48.farkas\_p3\_ok}--\texttt{farkas\_p27\_ok}), rigorously reducing the $(14,5)$ candidate set from $29$ to $24$.
+\begin{proof}
+Write $a_S := 2^5 \hat{g}(S) \in \Z$.
+(1) Since $a_S^2 \equiv a_S \pmod 2$ for every $a_S \in \Z$, summing over $|S|=j$ yields $E_j \equiv T_j(g) \pmod 2$, while convexity gives $E_j \ge \psi(T_j(g), \binom{14}{j})$. By Parseval, $\sum_{|S|\le 5} \hat{g}(S)^2 = \E[g] = 2^{-5} T_0(g)$, so multiplying by $2^{10}$ gives $\sum_{j=0}^5 E_j = 32\,T_0(g)$.
+(2) On $S \subseteq [14]\setminus\{i\}$, the multilinear split $g(x) = g_0^{(i)}(x_{-i}) + x_i D_i(x_{-i})$ yields $\degR(D_i) \le 4$ and Fourier identity $\hat{D}_i(S) = -2\hat{g}(S \cup \{i\})$, hence $2^4\hat{D}_i(S) = -a_{S\cup\{i\}} \in \Z$. Thus $\sum_{|S|=r, i\notin S} a_{S\cup\{i\}}^2 \ge \psi(T_r(D_i), \binom{13}{r})$. Summing over $i=1,\dots,14$ counts every $(r+1)$-set $S'=S\cup\{i\}$ exactly $r+1$ times, giving $(r+1)E_{r+1}$.
+(3) For $b \in \{0,1\}$, $2^5 \hat{g}_b^{(i)}(S) = a_S + (-1)^b a_{S\cup\{i\}}$. Applying the parallelogram identity $(a+b)^2 + (a-b)^2 = 2a^2 + 2b^2$ (verified in Lean as \texttt{parallelogram\_identity}) at each $|S|=j, i\notin S$ and bounding each slice sum below by $\psi$ yields
+\[\psi(T_j(g_0^{(i)}),\tbinom{13}{j}) + \psi(T_j(g_1^{(i)}),\tbinom{13}{j}) \le 2\sum_{|S|=j, i\notin S} a_S^2 + 2\sum_{|S|=j, i\notin S} a_{S\cup\{i\}}^2.\]
+Summing over $i=1,\dots,14$ counts every $j$-set $14-j$ times ($i \notin S$) and every $(j+1)$-set $j+1$ times ($i \in S'$), yielding $2(14-j)E_j + 2(j+1)E_{j+1}$.
+\end{proof}
+
+For each of the $29$ profiles, our zero-float verifier enumerates all $m$ valid $13$-variable slice types $t \in [m]$ satisfying $2^5$-GP on $(g_0^{(i)}, g_1^{(i)})$ and $2^4$-GP parity bounds on $D_i$. Letting $x_t \in \Z_{\ge 0}$ count how many of the $14$ coordinates have slice type $t$ and introducing parity-reduced half-slacks $z_j = (E_j - \psi(T_j, \binom{14}{j}))/2 \ge 0$ (via $E_j = 2 y_j + (|T_j|\bmod 2)$, $\mathrm{lb}_j = \lfloor \psi(T_j,\binom{14}{j})/2 \rfloor$, and $z_j = y_j - \mathrm{lb}_j$), Theorem~\ref{thm:slices} produces $16$ equality rows ($\sum_t x_t = 14$, $14$ weight identities $\sum_t x_t a_t^{(1)}[k] = (k+1)A_{k+1}$, and $\sum_{j=1}^5 2z_j = 32 T_0 - T_0^2 - \sum_{j=1}^5 \psi(T_j,\binom{14}{j})$) and $11$ inequality rows ($5$ from Theorem~\ref{thm:slices}(2) and $6$ from Theorem~\ref{thm:slices}(3)), written $A_{\mathrm{eq}} v = b_{\mathrm{shift,eq}}$, $A_{\mathrm{ub}} v \le b_{\mathrm{shift,ub}}$ in $v = (x_1,\dots,x_m,z_1,\dots,z_5) \ge 0$. Exhibiting integer vectors $u_{\mathrm{eq}}, u_{\mathrm{ub}} \ge 0$ with $u_{\mathrm{eq}}^\top A_{\mathrm{eq}} + u_{\mathrm{ub}}^\top A_{\mathrm{ub}} \ge 0$ componentwise and $u_{\mathrm{eq}}^\top b_{\mathrm{shift,eq}} + u_{\mathrm{ub}}^\top b_{\mathrm{shift,ub}} < 0$ yields pure integer Farkas refutations eliminating $5$ profiles ($\#3, \#4, \#10, \#12, \#27$; Figure~\ref{fig:slices}), reducing the $(14,5)$ candidate frontier from $29$ to $24$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{../figures/fig3_14_5_slice_pruning.png}
-\caption{(a) Distribution of all $29$ surviving $(14,5)$ Newton profiles under $2^5$-Granular Parseval showing the $5$ Farkas-refuted profiles ($\#3, \#4, \#10, \#12, \#27$). (b) Exact integer Farkas gap $|u \cdot b_{\mathrm{shift}}|$ and minimum dual column entries across the $5$ eliminated profiles.}
+\caption{(a) Distribution of all $29$ surviving $(14,5)$ Newton profiles showing the $5$ Farkas-refuted profiles ($\#3, \#4, \#10, \#12, \#27$). (b) Exact integer Farkas gap $\log_{10}(-u \cdot b_{\mathrm{shift}})$ ($u \cdot b_{\mathrm{shift}} < 0$) and minimum dual column entries across the $5$ eliminated profiles ($m$ denotes valid $1$-slice types).}
 \label{fig:slices}
 \end{figure}
 
-\section{Formal Verification and Audit}
-All machine-checked artifacts are reproduced cleanly:
-\begin{itemize}
-  \item \textbf{Lean~4.36.0 (\texttt{Init}-only, zero Mathlib):} Compiles with \texttt{-DwarningAsError=true}, proving Theorems~\ref{thm:bias} and \ref{thm:slices} algebraic lemmas, finite-list Farkas and Lagrange--Farkas soundness lemmas, all $16$ exact moment-and-margin theorems ($d=25\text{--}40$), and all $5$ integer $(14,5)$ Farkas theorems. \texttt{AuditAxioms.lean} confirms zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool}, relying solely on standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with the algebraic identities and five Farkas theorems requiring only \texttt{propext} and \texttt{Quot.sound}.
-  \item \textbf{Zero-Float Exact Python:} Audited via Python's \texttt{ast} module for $0$ float literals, $0$ \texttt{float()} calls, and $0$ floating-point division operators, verifying SHA-256 digests and exact rational identities for all $16$ certificates \texttt{C01}--\texttt{C16} and all $29$ $(14,5)$ profiles.
+\section{Formal Verification and Audit Scope}\label{sec:verif}
+We clearly delineate the verified boundary between formalized kernel checks, independent zero-float Python reconstruction, and cited literature:
+\begin{itemize}\emergencystretch=2.5em
+  \item \textbf{Lean~4.36.0 (\texttt{Init}-only, zero Mathlib, \texttt{-DwarningAsError=\allowbreak true}):} Formally proves integer primitives (\texttt{bias\_\allowbreak convex\_\allowbreak envelope}, \texttt{parallelogram\_\allowbreak identity}, \texttt{energy\_\allowbreak parity\_\allowbreak mod2}), generic finite-list lower-bound and Farkas contraction theorems (\texttt{lagrange\_\allowbreak farkas\_\allowbreak sum\_\allowbreak lower}, \texttt{lagrange\_\allowbreak farkas\_\allowbreak contradiction}, \texttt{dotInt\_\allowbreak nonneg}, \texttt{dotInt\_\allowbreak le\_\allowbreak of\_\allowbreak nonneg\_\allowbreak left}, \texttt{farkas\_\allowbreak dual\_\allowbreak contradiction}), and kernel \texttt{by decide} proofs checking every rational moment/margin identity in \texttt{checkCertFromParams} for \texttt{C01}--\texttt{C16} ($d=25\text{--}40$) and every column/RHS inequality in \texttt{checkFarkasInt} for $\#3,\#4,\#10,\#12,\#27$. \texttt{AuditAxioms.lean} confirms zero \texttt{sorryAx} and zero \texttt{Lean.ofReduceBool} across all theorems, using only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with the algebraic identities and five Farkas checks needing no \texttt{Classical.choice}.
+  \item \textbf{Paper \& Literature Boundary:} The Boolean-function symmetrization reduction in~\cite{airr2026granular24}, Theorem~\ref{thm:slices}, and numerical cutting-plane thresholds for $d=42\text{--}90$ rest on the proofs in Sections~2--4 and~\cite{airr2026granular24} rather than deep-embedded Lean formalization of Boolean multilinear polynomials.
+  \item \textbf{Zero-Float Exact Python (\texttt{scripts/\allowbreak verify\_\allowbreak granular\_\allowbreak parseval.py}, \texttt{62} tests in \texttt{pytest}):} AST-audited for $0$ float literals, $0$ \texttt{float()} calls, and $0$ `/` (\texttt{ast.Div}) operators. Independently verifies SHA-256 digests and exact rational identities for all $16$ certificates \texttt{C01}--\texttt{C16}, independently re-enumerates all $29$ $(14,5)$ profiles, and independently reconstructs all $m$-column slice matrices $(A_{\mathrm{eq}}, b_{\mathrm{shift,eq}}, A_{\mathrm{ub}}, b_{\mathrm{shift,ub}})$ for $\#3,\#4,\#10,\#12,\#27$ bit-for-bit against \texttt{data/\allowbreak profile\_\allowbreak 14\_\allowbreak 5\_\allowbreak farkas.json}.
 \end{itemize}
 
 \bibliographystyle{plain}

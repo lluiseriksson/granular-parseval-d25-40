@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-ROOT = Path('/srv/work/msi/034a9c2f/granular-parseval-d25-40')
+ROOT = Path(__file__).resolve().parent.parent
 LEAN_PKG = ROOT / 'lean' / 'GranularParseval48'
 LEAN_PKG.mkdir(parents=True, exist_ok=True)
 
@@ -95,6 +95,10 @@ audit_lines = [
     "#print axioms GranularParseval48.lagrange_farkas_sum_lower",
     "#print axioms GranularParseval48.dotInt_nonneg",
     "#print axioms GranularParseval48.dotInt_le_of_nonneg_left",
+    "#print axioms GranularParseval48.dotInt_add_right",
+    "#print axioms GranularParseval48.dotInt_comm",
+    "#print axioms GranularParseval48.farkas_dual_contradiction",
+    "#print axioms GranularParseval48.lagrange_farkas_contradiction",
 ]
 for nm in thms1 + thms2 + f_thms:
     audit_lines.append(f"#print axioms GranularParseval48.{nm}_ok")

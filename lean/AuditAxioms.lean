@@ -6,6 +6,10 @@ import GranularParseval48
 #print axioms GranularParseval48.lagrange_farkas_sum_lower
 #print axioms GranularParseval48.dotInt_nonneg
 #print axioms GranularParseval48.dotInt_le_of_nonneg_left
+#print axioms GranularParseval48.dotInt_add_right
+#print axioms GranularParseval48.dotInt_comm
+#print axioms GranularParseval48.farkas_dual_contradiction
+#print axioms GranularParseval48.lagrange_farkas_contradiction
 #print axioms GranularParseval48.cert_d25_ok
 #print axioms GranularParseval48.cert_d26_ok
 #print axioms GranularParseval48.cert_d27_ok

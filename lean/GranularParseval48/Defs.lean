@@ -72,7 +72,9 @@ def checkFarkasInt
     (aUb : List (List Int)) (bUb : List Int)
     (uEq uUb : List Int) : Bool :=
   let dimsOk := uEq.length == aEq.length && uEq.length == bEq.length &&
-                uUb.length == aUb.length && uUb.length == bUb.length
+                uUb.length == aUb.length && uUb.length == bUb.length &&
+                aEq.all (fun row => row.length == numVars) &&
+                aUb.all (fun row => row.length == numVars)
   let uUbNonneg := uUb.all (fun u => u >= 0)
   let colsOk := (List.range numVars).all fun c =>
     colSumMat aEq uEq c + colSumMat aUb uUb c >= 0

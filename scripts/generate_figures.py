@@ -151,7 +151,7 @@ def make_fig3(farkas_data):
 
     rng = np.random.default_rng(42)
     ax1.scatter(np.array(surv_x) + rng.uniform(-0.14, 0.14, len(surv_x)), surv_y,
-                s=52, color="#2563EB", alpha=0.82, edgecolors="#1E3A8A", label="24 remaining Newton profiles")
+                s=52, color="#2563EB", alpha=0.82, edgecolors="#1E3A8A", label="24 remaining profiles (x-jittered)")
     ax1.scatter(kill_x, kill_y, s=90, marker="X", color="#DC2626", edgecolors="#7F1D1D",
                 zorder=5, label="5 Farkas-refuted profiles")
     for i in sorted(killed):

@@ -217,14 +217,33 @@ theorem dotInt_eq_of_eq (u x y : List Int) (heq : x = y) :
     dotInt u x = dotInt u y := by
   subst heq; rfl
 
-/-- Exact matrix-vector transpose identity for finite lists:
-    `dotInt u (mat.map (fun r => dotInt r v)) = dotInt v (List.range n |>.map (colSumMat mat u))`
-    proved via coordinate-wise linearity on `dotInt`. -/
 def matMulVec (mat : List (List Int)) (v : List Int) : List Int :=
   mat.map (fun row => dotInt row v)
 
 def colVec (mat : List (List Int)) (u : List Int) (n : Nat) : List Int :=
   (List.range n).map (fun c => colSumMat mat u c)
+
+theorem colSumMat_fold_shift (us : List Int) (rows : List (List Int)) (c : Nat) (x y : Int) :
+    (List.zip us rows).foldl (fun (acc : Int) (p : Int × List Int) => acc + p.1 * p.2[c]!) (x + y) =
+    x + (List.zip us rows).foldl (fun (acc : Int) (p : Int × List Int) => acc + p.1 * p.2[c]!) y := by
+  induction us generalizing rows y with
+  | nil => simp [List.zip]
+  | cons a us ih =>
+    cases rows with
+    | nil => simp [List.zip]
+    | cons r rs =>
+      simp only [List.zip_cons_cons, List.foldl_cons]
+      have h1 : x + y + a * r[c]! = x + (y + a * r[c]!) := by omega
+      rw [h1]
+      exact ih rs (y + a * r[c]!)
+
+theorem colSumMat_cons (a : Int) (us : List Int) (row : List Int) (rows : List (List Int)) (c : Nat) :
+    colSumMat (row :: rows) (a :: us) c = a * row[c]! + colSumMat rows us c := by
+  unfold colSumMat
+  simp only [List.zip_cons_cons, List.foldl_cons, Int.zero_add]
+  have h := colSumMat_fold_shift us rows c (a * row[c]!) 0
+  rw [Int.add_zero] at h
+  exact h
 
 theorem dotInt_add_right (u x y : List Int)
     (h1 : u.length = x.length) (h2 : u.length = y.length) :
@@ -248,6 +267,17 @@ theorem dotInt_add_right (u x y : List Int)
         rw [Int.mul_add]
         omega
 
+theorem dotInt_scale_left (a : Int) (r v : List Int) :
+    dotInt (r.map (fun x => a * x)) v = a * dotInt r v := by
+  induction r generalizing v with
+  | nil => simp [dotInt]
+  | cons x xs ih =>
+    cases v with
+    | nil => simp [dotInt]
+    | cons y ys =>
+      simp only [List.map_cons, dotInt]
+      rw [ih ys, Int.mul_add, Int.mul_assoc]
+
 theorem dotInt_comm (x y : List Int) : dotInt x y = dotInt y x := by
   induction x generalizing y with
   | nil => cases y <;> simp [dotInt]
@@ -256,17 +286,122 @@ theorem dotInt_comm (x y : List Int) : dotInt x y = dotInt y x := by
     | nil => simp [dotInt]
     | cons b ys => simp [dotInt, Int.mul_comm, ih]
 
-/-- Soundness of finite-list integer Farkas refutation (`checkFarkasInt` implies infeasibility):
-    given `checkFarkasInt numVars aEq bEq aUb bUb uEq uUb = true` and a clean transpose hypothesis,
-    NO nonnegative vector `v` satisfies `matMulVec aEq v = bEq` and componentwise `matMulVec aUb v <= bUb`.
-    (We state the combined dual-sum contradiction directly from `checkFarkasInt` components.) -/
-theorem farkas_dual_contradiction
-    (lhsEq rhsEq lhsUb rhsUb dualColDot : Int)
-    (hEq : lhsEq = rhsEq)
-    (hUb : lhsUb <= rhsUb)
-    (hTranspose : lhsEq + lhsUb = dualColDot)
-    (hDualNonneg : 0 <= dualColDot)
-    (hRhsNeg : rhsEq + rhsUb < 0) : False := by
+theorem dotInt_zero_left (xs v : List Int) (hz : ∀ x, x ∈ xs → x = 0) :
+    dotInt xs v = 0 := by
+  induction xs generalizing v with
+  | nil => simp [dotInt]
+  | cons x xs ih =>
+    cases v with
+    | nil => simp [dotInt]
+    | cons y ys =>
+      simp only [dotInt]
+      have hx : x = 0 := hz x (by simp)
+      have hrest : dotInt xs ys = 0 := ih ys (fun z h => hz z (by simp [h]))
+      simp [hx, hrest]
+
+theorem list_range_map_add (n : Nat) (f g : Nat → Int) :
+    (List.range n).map (fun c => f c + g c) =
+    List.zipWith (· + ·) ((List.range n).map f) ((List.range n).map g) := by
+  apply List.ext_getElem
+  · simp
+  · intro i hi1 hi2
+    simp
+
+theorem list_range_map_scale (a : Int) (r : List Int) :
+    (List.range r.length).map (fun c => a * r[c]!) = r.map (fun x => a * x) := by
+  apply List.ext_getElem
+  · simp
+  · intro i hi1 hi2
+    simp only [List.getElem_map, List.getElem_range]
+    have hi : i < r.length := by simpa using hi1
+    have hget : r[i]! = r[i] := getElem!_pos r i hi
+    rw [hget]
+
+theorem dotInt_matMulVec (u : List Int) (mat : List (List Int)) (v : List Int)
+    (hlen : u.length = mat.length) (hrows : ∀ row, row ∈ mat → row.length = v.length) :
+    dotInt u (matMulVec mat v) = dotInt (colVec mat u v.length) v := by
+  induction u generalizing mat with
+  | nil =>
+    cases mat with
+    | nil =>
+      simp only [dotInt]
+      refine (dotInt_zero_left _ v ?_).symm
+      intro x hx
+      simp only [colVec, List.mem_map] at hx
+      rcases hx with ⟨c, _, rfl⟩
+      simp [colSumMat, List.zip]
+    | cons => simp at hlen
+  | cons a us ih =>
+    cases mat with
+    | nil => simp at hlen
+    | cons row rows =>
+      have hlen' : us.length = rows.length := by simp at hlen; exact hlen
+      have hrow_len : row.length = v.length := hrows row (by simp)
+      have hrows' : ∀ r, r ∈ rows → r.length = v.length := fun r hr => hrows r (by simp [hr])
+      have hrec := ih rows hlen' hrows'
+      have hcol : colVec (row :: rows) (a :: us) v.length =
+          List.zipWith (· + ·) (row.map (fun x => a * x)) (colVec rows us v.length) := by
+        unfold colVec
+        have hstep : (List.range v.length).map (fun c => colSumMat (row :: rows) (a :: us) c) =
+            (List.range v.length).map (fun c => a * row[c]! + colSumMat rows us c) := by
+          apply List.ext_getElem
+          · simp
+          · intro i _ _
+            simp [colSumMat_cons]
+        rw [hstep, list_range_map_add, ← hrow_len, list_range_map_scale]
+      simp only [matMulVec, List.map_cons, dotInt]
+      change a * dotInt row v + dotInt us (matMulVec rows v) = dotInt (colVec (row :: rows) (a :: us) v.length) v
+      rw [hrec, hcol, dotInt_comm (List.zipWith _ _ _) v,
+        dotInt_add_right v _ _ (by simp [hrow_len]) (by simp [colVec])]
+      rw [dotInt_comm v (row.map _), dotInt_comm v (colVec rows us v.length), dotInt_scale_left]
+
+/-- Complete machine-checked soundness of `checkFarkasInt`:
+    if `checkFarkasInt numVars aEq bEq aUb bUb uEq uUb = true`, then NO nonnegative integer
+    vector `v` of length `numVars` can satisfy `matMulVec aEq v = bEq` and `matMulVec aUb v <= bUb`. -/
+theorem checkFarkasInt_sound
+    (numVars : Nat)
+    (aEq : List (List Int)) (bEq : List Int)
+    (aUb : List (List Int)) (bUb : List Int)
+    (uEq uUb : List Int)
+    (hCheck : checkFarkasInt numVars aEq bEq aUb bUb uEq uUb = true)
+    (v : List Int)
+    (hvLen : v.length = numVars)
+    (hvNonneg : ∀ x, x ∈ v → 0 <= x)
+    (hEq : matMulVec aEq v = bEq)
+    (hUb : ∀ p, p ∈ List.zip (matMulVec aUb v) bUb → p.1 <= p.2) :
+    False := by
+  unfold checkFarkasInt at hCheck
+  simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range, decide_eq_true_eq] at hCheck
+  rcases hCheck with ⟨⟨⟨⟨⟨⟨⟨⟨hueqLen, hueqB⟩, huubLen⟩, huubB⟩, haeqCols⟩, haubCols⟩, huubNonneg⟩, hColsOk⟩, hRhsNeg⟩
+  have hrowsEq : ∀ r, r ∈ aEq → r.length = v.length := fun r hr => by rw [hvLen]; exact haeqCols r hr
+  have hrowsUb : ∀ r, r ∈ aUb → r.length = v.length := fun r hr => by rw [hvLen]; exact haubCols r hr
+  have hTrEq := dotInt_matMulVec uEq aEq v hueqLen hrowsEq
+  have hTrUb := dotInt_matMulVec uUb aUb v huubLen hrowsUb
+  have hUbLe : dotInt uUb (matMulVec aUb v) <= dotInt uUb bUb :=
+    dotInt_le_of_nonneg_left uUb (matMulVec aUb v) bUb
+      (by simp [matMulVec]; rw [← huubLen, huubB])
+      huubNonneg (fun p q hpq => hUb (p, q) hpq)
+  rw [hEq] at hTrEq
+  have hSumLe : dotInt (colVec aEq uEq numVars) v + dotInt (colVec aUb uUb numVars) v <=
+      dotInt uEq bEq + dotInt uUb bUb := by
+    rw [← hvLen, ← hTrEq, ← hTrUb]
+    omega
+  have hComb : dotInt (List.zipWith (· + ·) (colVec aEq uEq numVars) (colVec aUb uUb numVars)) v =
+      dotInt (colVec aEq uEq numVars) v + dotInt (colVec aUb uUb numVars) v := by
+    rw [dotInt_comm, dotInt_add_right v _ _ (by simp [colVec, hvLen]) (by simp [colVec, hvLen])]
+    rw [dotInt_comm v (colVec aEq uEq numVars), dotInt_comm v (colVec aUb uUb numVars)]
+  have hCombNonneg : ∀ x, x ∈ List.zipWith (· + ·) (colVec aEq uEq numVars) (colVec aUb uUb numVars) → 0 <= x := by
+    have hEqZip : List.zipWith (· + ·) (colVec aEq uEq numVars) (colVec aUb uUb numVars) =
+        (List.range numVars).map (fun c => colSumMat aEq uEq c + colSumMat aUb uUb c) := by
+      unfold colVec
+      exact (list_range_map_add numVars (colSumMat aEq uEq) (colSumMat aUb uUb)).symm
+    rw [hEqZip]
+    intro x hx
+    simp only [List.mem_map, List.mem_range] at hx
+    rcases hx with ⟨c, hc, rfl⟩
+    exact hColsOk c hc
+  have hDotNonneg : 0 <= dotInt (List.zipWith (· + ·) (colVec aEq uEq numVars) (colVec aUb uUb numVars)) v :=
+    dotInt_nonneg _ v hCombNonneg hvNonneg
   omega
 
 /-- Combined soundness theorem directly connecting `lagrange_farkas_sum_lower`

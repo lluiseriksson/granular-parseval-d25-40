@@ -97,7 +97,8 @@ audit_lines = [
     "#print axioms GranularParseval48.dotInt_le_of_nonneg_left",
     "#print axioms GranularParseval48.dotInt_add_right",
     "#print axioms GranularParseval48.dotInt_comm",
-    "#print axioms GranularParseval48.farkas_dual_contradiction",
+    "#print axioms GranularParseval48.dotInt_matMulVec",
+    "#print axioms GranularParseval48.checkFarkasInt_sound",
     "#print axioms GranularParseval48.lagrange_farkas_contradiction",
 ]
 for nm in thms1 + thms2 + f_thms:

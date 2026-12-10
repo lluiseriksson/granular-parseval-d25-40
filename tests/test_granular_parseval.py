@@ -82,6 +82,7 @@ def test_d24_to_d40_strictly_increasing_bounds() -> None:
 
 
 def test_d30_and_d40_exact_moments_and_half_bias_failure() -> None:
+    comp = json.loads(pjoin(ROOT, "data", "t0_comparison.json").read_text(encoding="utf-8"))
     for fname in ["C06_d30.json", "C16_d40.json"]:
         c = json.loads(pjoin(ROOT, "certs", fname).read_text(encoding="utf-8"))
         d, n = int(c["d"]), int(c["n"])
@@ -92,14 +93,6 @@ def test_d30_and_d40_exact_moments_and_half_bias_failure() -> None:
         w = {int(k): Fraction(v[0], v[1]) for k, v in c["weights"].items()}
         for r in range(d + 1):
             assert sum(w[k] * math.comb(k, r) for k in supp) == exact_mu(n, d, t0, sigma, r)
-    # Also assert fixed (S, sigma) from C06/C16 fails at t0=1/2 in exact Fraction arithmetic!
-    for fname in ["C06_d30.json", "C16_d40.json"]:
-        c = json.loads(pjoin(ROOT, "certs", fname).read_text(encoding="utf-8"))
-        d, n = int(c["d"]), int(c["n"])
-        sigma = [Fraction(a, b) for a, b in c["sigma"]]
-        supp = [int(k) for k in c["support"]]
-        # Verify exact comparison table exists and records negative LP margin at t0=1/2
-        comp = json.loads(pjoin(ROOT, "data", "t0_comparison.json").read_text(encoding="utf-8"))
         rec = next(r for r in comp["rows"] if int(r["d"]) == d)
         assert int(rec["n_refuted"]) == n
         assert int(rec["lp_margin_half_e6"]) < 0

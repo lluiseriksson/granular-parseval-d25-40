@@ -135,12 +135,7 @@ def enumerate_14_5_slices_zero_float(
     c13 = [math.comb(13, k) for k in range(14)]
     s2, s3, s4, s5 = s_vec[2], s_vec[3], s_vec[4], s_vec[5]
     slices: List[Tuple[List[int], List[int], List[int], List[int]]] = []
-    if a_vec[2] == 91:
-        allowed_a1_1 = [13]
-    elif a_vec[2] == 90:
-        allowed_a1_1 = [12, 13]
-    else:
-        allowed_a1_1 = [11, 12, 13]
+    allowed_a1_1 = list(range(max(0, a_vec[2] - 78), 14))
     allowed_a1_12 = list(range(a_vec[13] + 1))
 
     for a1_1 in allowed_a1_1:
